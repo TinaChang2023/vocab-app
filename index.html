@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>詞語學習 · Vocab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD5;
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #A8A19A;
+    --accent: #2D6A4F;
+    --accent-light: #D8EDDF;
+    --accent2: #E07A5F;
+    --accent2-light: #FAEAE5;
+    --yellow: #F4A261;
+    --yellow-light: #FEF3E8;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 16px rgba(26,23,20,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,23,20,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── ENTRY SCREEN ── */
+  #screen-entry {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .entry-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .entry-sub {
+    font-size: 14px;
+    color: var(--text3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .entry-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s ease both;
+  }
+  .entry-card label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .entry-card input {
+    width: 100%;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .entry-card input:focus { border-color: var(--accent); }
+  .entry-card input::placeholder { color: var(--text3); }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .mode-btn {
+    background: var(--surface2);
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 20px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  .mode-btn:active { transform: scale(0.96); }
+  .mode-btn .mode-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+  .mode-btn .mode-label { font-size: 13px; font-weight: 600; color: var(--text); display: block; }
+  .mode-btn .mode-sub { font-size: 11px; color: var(--text3); display: block; margin-top: 2px; }
+  .mode-btn:hover, .mode-btn:active { background: var(--accent-light); border-color: var(--accent); }
+
+  /* ── MAIN APP SCREEN ── */
+  #screen-app {
+    background: var(--bg);
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; flex-direction: column; }
+  .topbar-title { font-family: 'DM Serif Display', serif; font-size: 20px; line-height: 1; }
+  .topbar-user { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .topbar-switch {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 3px;
+    gap: 2px;
+    border: none;
+    cursor: pointer;
+  }
+  .switch-tab {
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 16px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .switch-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    font-weight: 600;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content { flex: 1; padding: 20px 20px 40px; overflow-y: auto; }
+
+  /* ── PANELS ── */
+  .panel { display: none; animation: fadeUp 0.3s ease both; }
+  .panel.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  /* ── LANG SELECTOR ── */
+  .lang-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .lang-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  .lang-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .lang-btn:active { transform: scale(0.97); }
+
+  /* ── STUDY SETUP ── */
+  .setup-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .count-row label { font-size: 14px; color: var(--text2); flex: 1; }
+  .count-input {
+    width: 70px;
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .count-input:focus { border-color: var(--accent); }
+
+  /* ── PRIMARY BUTTON ── */
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    -webkit-appearance: none;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-primary.accent { background: var(--accent); }
+  .btn-primary:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; transform: none; }
+
+  /* ── FLASHCARD ── */
+  .card-area { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .flashcard {
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 40px 28px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    animation: fadeUp 0.35s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .flashcard::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .card-progress {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 24px;
+  }
+  .card-word {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .card-phonetic { font-size: 14px; color: var(--text3); margin-bottom: 8px; font-style: italic; }
+  .card-meaning { font-size: 22px; font-weight: 600; color: var(--text); margin: 16px 0 8px; }
+  .card-example {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    text-align: left;
+  }
+  .card-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .card-reveal-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface2);
+    color: var(--text);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  .card-reveal-btn:active { transform: scale(0.98); }
+
+  .judge-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .judge-btn {
+    padding: 14px 8px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .judge-btn .j-icon { font-size: 20px; }
+  .judge-btn:active { transform: scale(0.95); }
+  .judge-know { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+  .judge-unsure { background: var(--yellow-light); color: #b35f00; border-color: var(--yellow); }
+  .judge-wrong { background: var(--accent2-light); color: var(--accent2); border-color: var(--accent2); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .stat-cell {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-cell .s-num { font-size: 20px; font-weight: 700; color: var(--text); display: block; }
+  .stat-cell .s-lbl { font-size: 10px; color: var(--text3); display: block; margin-top: 2px; font-weight: 500; }
+
+  /* ── DONE SCREEN ── */
+  .done-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: fadeUp 0.4s ease both;
+  }
+  .done-emoji { font-size: 52px; display: block; margin-bottom: 16px; }
+  .done-title { font-family: 'DM Serif Display', serif; font-size: 28px; margin-bottom: 8px; }
+  .done-sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+  .done-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .done-stat { background: var(--surface2); border-radius: 10px; padding: 14px 8px; }
+  .done-stat .ds-num { font-size: 28px; font-weight: 700; display: block; }
+  .done-stat .ds-lbl { font-size: 11px; color: var(--text3); display: block; margin-top: 3px; }
+  .done-stat.know .ds-num { color: var(--accent); }
+  .done-stat.unsure .ds-num { color: var(--yellow); }
+  .done-stat.wrong .ds-num { color: var(--accent2); }
+
+  /* ── SEARCH ── */
+  .search-box {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 4px 14px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-icon { font-size: 18px; margin-right: 10px; color: var(--text3); }
+  .search-input {
+    flex: 1;
+    padding: 12px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-clear {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px;
+    -webkit-appearance: none;
+  }
+
+  .result-list { display: flex; flex-direction: column; gap: 12px; }
+  .result-empty { text-align: center; color: var(--text3); padding: 48px 0; font-size: 14px; }
+  .result-count { font-size: 12px; color: var(--text3); margin-bottom: 12px; font-weight: 500; }
+
+  /* ── RESULT CARD (matches flashcard answer style) ── */
+  .result-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.25s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .result-word {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .result-phonetic { font-size: 13px; color: var(--text3); font-style: italic; margin-bottom: 8px; }
+  .result-meaning { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .result-example {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .result-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tag-en { background: var(--accent-light); color: var(--accent); }
+  .tag-hk { background: var(--accent2-light); color: var(--accent2); }
+
+  /* ── BACKUP / SETTINGS ── */
+  .bottom-bar {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 10px;
+  }
+  .btn-ghost {
+    flex: 1;
+    padding: 12px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  .btn-ghost:active { transform: scale(0.97); background: var(--border); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NO DATA STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text3);
+  }
+  .empty-state .e-icon { font-size: 48px; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── ADD WORD MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,23,20,0.5);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 20px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); display: block; margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+
+  .result-card-preview { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .result-card-preview:active { transform: scale(0.98); box-shadow: none; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── ENTRY SCREEN ── -->
+<div id="screen-entry" class="screen active">
+  <div class="entry-logo">詞語</div>
+  <div class="entry-sub">Vocab · 學習工具</div>
+  <div class="entry-card">
+    <label>使用者名稱</label>
+    <input type="text" id="entry-username" placeholder="輸入你的名字…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div style="margin-top:20px;margin-bottom:8px;" class="section-label">選擇模式</div>
+    <div class="mode-grid">
+      <button class="mode-btn" onclick="enterApp('study')">
+        <span class="mode-icon">🎴</span>
+        <span class="mode-label">抽卡模式</span>
+        <span class="mode-sub">Study Mode</span>
+      </button>
+      <button class="mode-btn" onclick="enterApp('search')">
+        <span class="mode-icon">🔎</span>
+        <span class="mode-label">搜尋模式</span>
+        <span class="mode-sub">Search Mode</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SCREEN ── -->
+<div id="screen-app" class="screen">
+  <!-- TopBar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">詞語</span>
+      <span class="topbar-user" id="topbar-user">—</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      <!-- Mode switch -->
+      <div class="topbar-switch">
+        <button class="switch-tab" id="tab-study" onclick="switchMode('study')">🎴 抽卡</button>
+        <button class="switch-tab" id="tab-search" onclick="switchMode('search')">🔎 搜尋</button>
+      </div>
+      <!-- Lang switch -->
+      <div class="topbar-switch" style="transform:scale(0.9);transform-origin:right center">
+        <button class="switch-tab" id="lang-tab-en" onclick="selectGlobalLang('English')">🌐 EN</button>
+        <button class="switch-tab" id="lang-tab-hk" onclick="selectGlobalLang('Hakka')">📖 客語</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ── STUDY PANEL ── -->
+    <div class="panel" id="panel-study">
+
+      <!-- Setup -->
+      <div id="study-setup">
+        <div class="setup-card">
+          <div class="section-label">今日抽卡數量</div>
+          <div class="count-row">
+            <label id="count-avail">可用：— 張</label>
+            <input type="number" class="count-input" id="study-count" value="10" min="1" max="999">
+          </div>
+        </div>
+        <button class="btn-primary accent" onclick="startStudy()">開始學習 →</button>
+      </div>
+
+      <!-- Stats Bar (shown during study) -->
+      <div id="study-stats" class="hidden">
+        <div class="stats-bar">
+          <div class="stat-cell"><span class="s-num" id="st-seen">0</span><span class="s-lbl">已抽</span></div>
+          <div class="stat-cell"><span class="s-num" id="st-know" style="color:var(--accent)">0</span><span class="s-lbl">👍 我會</span></div>
+          <div class="stat-cell"><span class="s-num" id="st-unsure" style="color:var(--yellow)">0</span><span class="s-lbl">🟡 再想</span></div>
+          <div class="stat-cell"><span class="s-num" id="st-wrong" style="color:var(--accent2)">0</span><span class="s-lbl">👎 不會</span></div>
+        </div>
+      </div>
+
+      <!-- Card Area -->
+      <div class="card-area" id="card-area"></div>
+
+      <!-- Done screen -->
+      <div id="study-done" class="hidden">
+        <div class="done-card">
+          <span class="done-emoji">🎉</span>
+          <div class="done-title">完成了！</div>
+          <div class="done-sub" id="done-sub">今日學習結束</div>
+          <div class="done-grid">
+            <div class="done-stat know"><span class="ds-num" id="done-know">0</span><span class="ds-lbl">👍 我會</span></div>
+            <div class="done-stat unsure"><span class="ds-num" id="done-unsure">0</span><span class="ds-lbl">🟡 再想</span></div>
+            <div class="done-stat wrong"><span class="ds-num" id="done-wrong">0</span><span class="ds-lbl">👎 不會</span></div>
+          </div>
+          <button class="btn-primary accent" onclick="resetStudy()">再來一輪</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── SEARCH PANEL ── -->
+    <div class="panel" id="panel-search">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" class="search-input" id="search-input" placeholder="搜尋（可輸入中文 / 英文）" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="search-clear" id="search-clear-btn" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="result-count" id="result-count"></div>
+      <div class="result-list" id="result-list">
+        <div class="result-empty">輸入關鍵字開始搜尋</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottom-bar">
+    <button class="btn-ghost" onclick="backupData()">💾 備份資料</button>
+    <button class="btn-ghost" onclick="showStats()">📊 我的紀錄</button>
+  </div>
+</div>
+
+
+
+<!-- Word Detail Modal -->
+<div class="modal-overlay" id="modal-word-detail" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div id="word-detail-body"></div>
+    <div style="margin-top:20px">
+      <button class="btn-ghost" style="width:100%" onclick="closeWordDetail()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-overlay" id="modal-stats" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-title">📊 我的學習紀錄</div>
+    <div id="stats-content" style="max-height:60vh;overflow-y:auto;"></div>
+    <div style="margin-top:16px">
+      <button class="btn-ghost" style="width:100%" onclick="closeStatsModal()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────
+let currentUser = '';
+let currentMode = 'study';
+let globalLang = 'English';  // single source of truth for both modes
+let vocabData = [];
+let userRecord = {};
+
+// Study session state
+let deck = [];
+let deckIndex = 0;
+let sessionStats = { seen: 0, know: 0, unsure: 0, wrong: 0 };
+let answerRevealed = false;
+
+// ─────────────────────────────────────
+//  INIT — fetch from /api/vocab
+// ─────────────────────────────────────
+async function init() {
+  // Check saved user
+  const savedUser = localStorage.getItem('vocab_current_user');
+  if (savedUser) {
+    document.getElementById('entry-username').value = savedUser;
+  }
+
+  // Set lang tab state
+  document.getElementById('lang-tab-en').classList.add('active');
+
+  // Search input listener
+  document.getElementById('search-input').addEventListener('input', debounce(doSearch, 250));
+
+  // Try loading from cache first so the app is usable immediately
+  const cached = localStorage.getItem('vocab_words');
+  if (cached) {
+    try { vocabData = JSON.parse(cached); } catch { vocabData = []; }
+  }
+
+  // Fetch fresh data from Notion in background
+  fetchVocabFromAPI();
+}
+
+async function fetchVocabFromAPI() {
+  showLoadingBanner(true);
+  try {
+    const res = await fetch('/api/vocab');
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error('Empty response');
+
+    vocabData = data;
+    localStorage.setItem('vocab_words', JSON.stringify(vocabData));
+    updateCountLabel();
+    showToast(`已載入 ${vocabData.length} 個單字 ✓`);
+  } catch (err) {
+    console.error('[fetchVocabFromAPI]', err);
+    if (vocabData.length === 0) {
+      showToast('⚠️ 無法載入詞庫，請檢查網路或 API 設定');
+    } else {
+      showToast('⚠️ 使用快取詞庫（更新失敗）');
+    }
+  } finally {
+    showLoadingBanner(false);
+  }
+}
+
+function showLoadingBanner(show) {
+  let banner = document.getElementById('loading-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'loading-banner';
+    banner.style.cssText = `
+      position:fixed;top:0;left:0;right:0;z-index:999;
+      background:var(--accent);color:#fff;
+      font-size:13px;font-weight:600;text-align:center;
+      padding:8px;letter-spacing:0.5px;
+      transition:opacity 0.3s;
+    `;
+    banner.textContent = '⏳ 從 Notion 載入詞庫中…';
+    document.body.prepend(banner);
+  }
+  banner.style.opacity = show ? '1' : '0';
+  banner.style.pointerEvents = show ? 'auto' : 'none';
+}
+
+
+// ─────────────────────────────────────
+//  ENTRY
+// ─────────────────────────────────────
+function enterApp(mode) {
+  const name = document.getElementById('entry-username').value.trim();
+  if (!name) {
+    document.getElementById('entry-username').focus();
+    document.getElementById('entry-username').style.borderColor = 'var(--accent2)';
+    setTimeout(() => document.getElementById('entry-username').style.borderColor = '', 1500);
+    return;
+  }
+  currentUser = name;
+  localStorage.setItem('vocab_current_user', name);
+  loadUserRecord();
+  document.getElementById('topbar-user').textContent = `Hi, ${name} 👋`;
+
+  document.getElementById('screen-entry').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+
+  switchMode(mode);
+}
+
+function loadUserRecord() {
+  const saved = localStorage.getItem(`vocab_${currentUser}`);
+  userRecord = saved ? JSON.parse(saved) : {};
+}
+
+function saveUserRecord() {
+  localStorage.setItem(`vocab_${currentUser}`, JSON.stringify(userRecord));
+}
+
+function getWordRecord(word, lang) {
+  const key = `${lang}::${word}`;
+  if (!userRecord[key]) {
+    userRecord[key] = { seenCount:0, knowCount:0, unsureCount:0, wrongCount:0, searchCount:0 };
+  }
+  return userRecord[key];
+}
+
+// ─────────────────────────────────────
+//  MODE SWITCHING
+// ─────────────────────────────────────
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('panel-study').classList.toggle('active', mode === 'study');
+  document.getElementById('panel-search').classList.toggle('active', mode === 'search');
+  document.getElementById('tab-study').classList.toggle('active', mode === 'study');
+  document.getElementById('tab-search').classList.toggle('active', mode === 'search');
+
+  if (mode === 'study') updateCountLabel();
+}
+
+// ─────────────────────────────────────
+//  GLOBAL LANG SWITCHER
+// ─────────────────────────────────────
+function selectGlobalLang(lang) {
+  globalLang = lang;
+  document.getElementById('lang-tab-en').classList.toggle('active', lang === 'English');
+  document.getElementById('lang-tab-hk').classList.toggle('active', lang === 'Hakka');
+  updateCountLabel();
+  // If in search mode, re-run search with new lang
+  if (currentMode === 'search') {
+    const placeholder = lang === 'English'
+      ? '搜尋（可輸入中文 / 英文）'
+      : '搜尋（可輸入中文 / 客語 / 拼音）';
+    document.getElementById('search-input').placeholder = placeholder;
+    doSearch();
+  }
+}
+
+function updateCountLabel() {
+  const count = vocabData.filter(w => w.language === globalLang).length;
+  document.getElementById('count-avail').textContent = `可用：${count} 張`;
+  const inp = document.getElementById('study-count');
+  if (parseInt(inp.value) > count) inp.value = Math.max(1, count);
+}
+
+// ─────────────────────────────────────
+//  STUDY SESSION
+// ─────────────────────────────────────
+function startStudy() {
+  const count = parseInt(document.getElementById('study-count').value) || 10;
+  const pool = vocabData.filter(w => w.language === globalLang);
+  if (pool.length === 0) { showToast('此語系尚無單字！'); return; }
+
+  // Shuffle + slice
+  deck = shuffle([...pool]).slice(0, Math.min(count, pool.length));
+  deckIndex = 0;
+  sessionStats = { seen: 0, know: 0, unsure: 0, wrong: 0 };
+  answerRevealed = false;
+
+  document.getElementById('study-setup').classList.add('hidden');
+  document.getElementById('study-stats').classList.remove('hidden');
+  document.getElementById('study-done').classList.add('hidden');
+  updateStatsBar();
+  showCard();
+}
+
+function showCard() {
+  const area = document.getElementById('card-area');
+  if (deckIndex >= deck.length) {
+    showDone();
+    return;
+  }
+  const w = deck[deckIndex];
+  answerRevealed = false;
+
+  // Track seen
+  const rec = getWordRecord(w.word, w.language);
+  rec.seenCount++;
+  sessionStats.seen++;
+  saveUserRecord();
+  updateStatsBar();
+
+  area.innerHTML = `
+    <div class="flashcard">
+      <div class="card-progress">${deckIndex + 1} / ${deck.length}</div>
+      <div class="card-word">${escHtml(w.word)}</div>
+      <button class="card-reveal-btn" onclick="revealAnswer()">顯示答案 →</button>
+    </div>
+  `;
+}
+
+function revealAnswer() {
+  if (answerRevealed) return;
+  answerRevealed = true;
+  const w = deck[deckIndex];
+  const area = document.getElementById('card-area');
+
+  let extra = '';
+  if (w.phonetic) extra += `<div class="card-phonetic">🔊 ${escHtml(w.phonetic)}</div>`;
+  if (w.meaning) extra += `<div class="card-meaning">${escHtml(w.meaning)}</div>`;
+  if (w.example) extra += `<div class="card-example">💬 ${escHtml(w.example)}</div>`;
+
+  area.innerHTML = `
+    <div class="flashcard">
+      <div class="card-progress">${deckIndex + 1} / ${deck.length}</div>
+      <div class="card-word">${escHtml(w.word)}</div>
+      <div class="card-divider"></div>
+      ${extra}
+    </div>
+    <div class="judge-row">
+      <button class="judge-btn judge-know" onclick="judge('know')"><span class="j-icon">👍</span>我會</button>
+      <button class="judge-btn judge-unsure" onclick="judge('unsure')"><span class="j-icon">🟡</span>再想想</button>
+      <button class="judge-btn judge-wrong" onclick="judge('wrong')"><span class="j-icon">👎</span>不會</button>
+    </div>
+  `;
+}
+
+function judge(result) {
+  const w = deck[deckIndex];
+  const rec = getWordRecord(w.word, w.language);
+  if (result === 'know') { rec.knowCount++; sessionStats.know++; }
+  else if (result === 'unsure') { rec.unsureCount++; sessionStats.unsure++; }
+  else { rec.wrongCount++; sessionStats.wrong++; }
+  saveUserRecord();
+  updateStatsBar();
+  deckIndex++;
+  showCard();
+}
+
+function updateStatsBar() {
+  document.getElementById('st-seen').textContent = sessionStats.seen;
+  document.getElementById('st-know').textContent = sessionStats.know;
+  document.getElementById('st-unsure').textContent = sessionStats.unsure;
+  document.getElementById('st-wrong').textContent = sessionStats.wrong;
+}
+
+function showDone() {
+  document.getElementById('card-area').innerHTML = '';
+  document.getElementById('study-stats').classList.add('hidden');
+  document.getElementById('study-done').classList.remove('hidden');
+  document.getElementById('done-sub').textContent = `共學習 ${deck.length} 張`;
+  document.getElementById('done-know').textContent = sessionStats.know;
+  document.getElementById('done-unsure').textContent = sessionStats.unsure;
+  document.getElementById('done-wrong').textContent = sessionStats.wrong;
+}
+
+function resetStudy() {
+  document.getElementById('study-setup').classList.remove('hidden');
+  document.getElementById('study-stats').classList.add('hidden');
+  document.getElementById('study-done').classList.add('hidden');
+  document.getElementById('card-area').innerHTML = '';
+  updateCountLabel();
+}
+
+// ─────────────────────────────────────
+//  SEARCH
+// ─────────────────────────────────────
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const clearBtn = document.getElementById('search-clear-btn');
+  clearBtn.style.display = q ? 'block' : 'none';
+
+  const list = document.getElementById('result-list');
+  const countEl = document.getElementById('result-count');
+
+  if (!q) {
+    list.innerHTML = '<div class="result-empty">輸入關鍵字開始搜尋</div>';
+    countEl.textContent = '';
+    return;
+  }
+
+  const pool = vocabData.filter(w => w.language === globalLang);
+  const hits = pool.filter(w => {
+    const fields = [w.word, w.meaning, w.example || '', w.phonetic || ''];
+    return fields.some(f => f.toLowerCase().includes(q));
+  });
+
+  countEl.textContent = hits.length > 0 ? `找到 ${hits.length} 筆結果` : '';
+
+  if (hits.length === 0) {
+    list.innerHTML = '<div class="result-empty">😶 找不到相符的單字</div>';
+    return;
+  }
+
+  // Store hits globally so openWordDetail can reference by index
+  window._searchHits = hits;
+
+  list.innerHTML = hits.map((w, i) => {
+    const tag = w.language === 'English' ? '<span class="result-tag tag-en">EN</span>' : '<span class="result-tag tag-hk">HK</span>';
+    return `
+      <div class="result-card result-card-preview" style="animation-delay:${i * 0.04}s" onclick="openWordDetail(${i})">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            ${tag}
+            <div class="result-word" style="margin-bottom:2px">${escHtml(w.word)}</div>
+            <div style="font-size:14px;color:var(--text2);font-weight:500">${escHtml(w.meaning)}</div>
+          </div>
+          <span style="font-size:20px;color:var(--text3);padding-left:12px">›</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openWordDetail(index) {
+  const w = window._searchHits[index];
+  if (!w) return;
+
+  // Record searchCount on tap
+  const rec = getWordRecord(w.word, w.language);
+  rec.searchCount++;
+  saveUserRecord();
+
+  const tag = w.language === 'English' ? '<span class="result-tag tag-en">EN</span>' : '<span class="result-tag tag-hk">HK</span>';
+  let body = tag;
+  body += `<div class="card-word" style="font-size:36px;text-align:left;margin:8px 0 4px">${escHtml(w.word)}</div>`;
+  if (w.phonetic) body += `<div style="font-size:14px;color:var(--text3);font-style:italic;margin-bottom:12px">🔊 ${escHtml(w.phonetic)}</div>`;
+  body += `<div style="height:1px;background:var(--border);margin:12px 0"></div>`;
+  body += `<div style="font-size:22px;font-weight:600;color:var(--text);margin-bottom:10px">${escHtml(w.meaning)}</div>`;
+  if (w.example) body += `<div class="card-example">💬 ${escHtml(w.example)}</div>`;
+  body += `<div style="margin-top:14px;font-size:12px;color:var(--text3);text-align:right">搜尋次數：${rec.searchCount} 次</div>`;
+
+  document.getElementById('word-detail-body').innerHTML = body;
+  document.getElementById('modal-word-detail').classList.add('open');
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  doSearch();
+  document.getElementById('search-input').focus();
+}
+
+// ─────────────────────────────────────
+//  BACKUP
+// ─────────────────────────────────────
+function backupData() {
+  if (!currentUser) { showToast('請先登入'); return; }
+  const data = {
+    user: currentUser,
+    exportedAt: new Date().toISOString(),
+    records: userRecord
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vocab_backup_${currentUser}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('備份已下載！');
+}
+
+// ─────────────────────────────────────
+//  STATS
+// ─────────────────────────────────────
+function showStats() {
+  if (!currentUser) { showToast('請先登入'); return; }
+  const entries = Object.entries(userRecord);
+  if (entries.length === 0) {
+    document.getElementById('stats-content').innerHTML = '<div class="result-empty">尚無學習紀錄</div>';
+  } else {
+    const rows = entries
+      .filter(([,r]) => r.seenCount > 0 || r.searchCount > 0)
+      .sort((a,b) => (b[1].seenCount + b[1].searchCount) - (a[1].seenCount + a[1].searchCount))
+      .slice(0, 50)
+      .map(([key, r]) => {
+        const [lang, word] = key.split('::');
+        const tag = lang === 'English' ? '<span class="result-tag tag-en">EN</span>' : '<span class="result-tag tag-hk">HK</span>';
+        return `
+          <div style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${tag}<strong style="font-size:16px">${escHtml(word)}</strong></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center">
+              <div><div style="font-size:16px;font-weight:700">${r.seenCount}</div><div style="font-size:10px;color:var(--text3)">看過</div></div>
+              <div><div style="font-size:16px;font-weight:700;color:var(--accent)">${r.knowCount}</div><div style="font-size:10px;color:var(--text3)">👍</div></div>
+              <div><div style="font-size:16px;font-weight:700;color:var(--yellow)">${r.unsureCount}</div><div style="font-size:10px;color:var(--text3)">🟡</div></div>
+              <div><div style="font-size:16px;font-weight:700;color:var(--accent2)">${r.wrongCount}</div><div style="font-size:10px;color:var(--text3)">👎</div></div>
+              <div><div style="font-size:16px;font-weight:700;color:#7c5cbf">${r.searchCount}</div><div style="font-size:10px;color:var(--text3)">🔍</div></div>
+            </div>
+          </div>`;
+      }).join('');
+    document.getElementById('stats-content').innerHTML = rows || '<div class="result-empty">尚無學習紀錄</div>';
+  }
+  document.getElementById('modal-stats').classList.add('open');
+}
+function closeWordDetail() {
+  document.getElementById('modal-word-detail').classList.remove('open');
+}
+
+function closeStatsModal() {
+  document.getElementById('modal-stats').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+}
+
+// ─────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function debounce(fn, delay) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─────────────────────────────────────
+//  BOOT
+// ─────────────────────────────────────
+init();
+</script>
+</body>
+</html>
